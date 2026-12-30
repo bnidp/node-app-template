@@ -7,6 +7,7 @@ import { newApp } from './app.ts';
 import { readConfig, type Config } from './config.ts';
 import { newLogger } from './log.ts';
 import { newMetrics, newMetricsServer } from './metrics.ts';
+import { startTraces } from './traces.ts';
 
 /** `[::]`: IPv6 and, with the Linux default bindv6only=0, IPv4 too. */
 const ALL_ADDRESSES = '::';
@@ -52,6 +53,9 @@ if (args.length > 0) {
   fail(new Error(`unknown arguments ${JSON.stringify(args)}`));
 }
 const config = readConfig(process.env);
-await serve(config, newLogger(config.logLevel, stdout));
+const logger = newLogger(config.logLevel, stdout);
+const stopTraces = startTraces(process.env['OTEL_EXPORTER_OTLP_ENDPOINT'], logger);
+await serve(config, logger);
+await stopTraces();
 // The metrics listener stops with the process: scrapes need no draining.
 process.exit(0);

@@ -48,6 +48,14 @@ request of the app.
 `database: {postgres: {}}` in `deploy/values.yaml` makes one. What the code needs is a diff in
 [docs/database.md](docs/database.md): `git apply docs/database.md`.
 
+## Traces
+
+Every request but the probes has a span, and its lines in the log have the `trace_id`. The platform says where spans go
+(`OTEL_EXPORTER_OTLP_ENDPOINT`); without that, as on a laptop, there are none. `src/traces.ts` makes them.
+When the app calls another one, hand the trace on, as
+[`tracedFetch`](https://github.com/bnidp/demo-apps/blob/main/apps/storefront/src/traces.ts) of a demo app does.
+[Traces on the platform](https://github.com/bnidp/platform/blob/main/docs/contracts.md#traces).
+
 ## Resources
 
 The requests and the limit fit this template, not your app: measure, then set them. The JavaScript heap may
