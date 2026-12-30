@@ -1,0 +1,23 @@
+{
+  "name": "service",
+  "version": "0.1.0",
+  "description": "A Node.js service for the bnidp platform",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": "26"
+  },
+  "dependencies": {
+    "@prometheus-io/client": "0.16.1",
+    "fastify": "5.12.10",
+    "pino": "10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
+  }
+}

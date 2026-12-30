@@ -1,0 +1,7 @@
+dist
+package-lock.json
+CHANGELOG.md
+.release-please-manifest.json
+.mise
+.github
+deploy

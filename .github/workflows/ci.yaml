@@ -1,0 +1,26 @@
+name: CI
+
+# Thin caller: the logic is in bnidp/.github.
+# Pinned to a commit; Renovate keeps it current.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app-ci:
+    permissions:
+      contents: read
+    uses: bnidp/.github/.github/workflows/app-ci.yaml@b25b204861ca6dfc395914b43d5a5cd9f0c97429 # app-ci
+
+  lint-workflows:
+    permissions:
+      contents: read
+    uses: bnidp/.github/.github/workflows/lint-workflows.yaml@2b8223a6d6dfe3ba9426637be5a44d44641a13c2 # v0.2.0

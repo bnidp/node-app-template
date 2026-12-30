@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Every package that goes into the image has an accepted licence"
+set -euo pipefail
+
+refused=$(jq --raw-output '
+  ["Apache-2.0", "MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "BlueOak-1.0.0"] as $accepted
+  | .packages | to_entries[]
+  | select(.key != "" and (.value.dev | not) and (.value.license | IN($accepted[]) | not))
+  | "\(.key): \(.value.license // "no licence")"' package-lock.json)
+if [[ -n "$refused" ]]; then
+  echo "licences that mise-tasks/lint/licenses does not accept:" >&2
+  echo "$refused" >&2
+  exit 1
+fi

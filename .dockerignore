@@ -1,0 +1,8 @@
+# Everything is excluded; the Containerfile names what it copies.
+*
+!.npmrc
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src

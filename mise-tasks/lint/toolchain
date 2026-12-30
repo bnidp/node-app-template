@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="The Node.js version of mise.toml and of the Containerfile build stage are the same, the runtime's major version too"
+set -euo pipefail
+
+mise_version=$(sed -n 's/^node = "\([0-9.]*\)"$/\1/p' mise.toml)
+build_version=$(sed -n 's/^FROM node:\([0-9.]*\)-trixie-slim@.*/\1/p' Containerfile)
+runtime_major=$(sed -n 's/^FROM gcr.io\/distroless\/nodejs\([0-9]*\)-debian13:nonroot@.*/\1/p' Containerfile)
+
+if [[ -z "$mise_version" || "$mise_version" != "$build_version" || "${mise_version%%.*}" != "$runtime_major" ]]; then
+  echo "Node.js '${mise_version}' in mise.toml, '${build_version}' in the Containerfile build stage, '${runtime_major}' in its runtime" >&2
+  exit 1
+fi
