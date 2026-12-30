@@ -4,6 +4,10 @@ A template repository for a TypeScript service on Node.js for the bnidp platform
 `/healthz`, `/readyz`, Prometheus metrics on a port of their own, one example route, a distroless non-root
 image for linux/amd64 and linux/arm64, Helm values for the platform chart and thin CI callers.
 
+It is built and tested against LearnKube's
+[Kubernetes production readiness checklist](https://learnkube.com/production-best-practices) of 40 items:
+[what the template does, what the platform does and what is left to you](https://github.com/bnidp/platform/blob/main/docs/production-readiness.md).
+
 ## What is in it
 
 | Path                                                       | What                                                                                                                                                                                                                                                                |
