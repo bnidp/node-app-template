@@ -32,9 +32,16 @@ test('health and readiness', async () => {
   let ready = true;
   const { app } = testApp(() => ready);
   assert.equal((await app.inject('/readyz')).statusCode, 200);
+  assert.notEqual((await app.inject('/healthz')).headers.connection, 'close');
   ready = false;
-  assert.equal((await app.inject('/readyz')).statusCode, 503);
-  assert.equal((await app.inject('/healthz')).statusCode, 200);
+  for (const [path, status] of [
+    ['/readyz', 503],
+    ['/healthz', 200],
+    ['/no-such-route', 404],
+  ] as const) {
+    const answer = await app.inject(path);
+    assert.deepEqual([answer.statusCode, answer.headers.connection], [status, 'close'], path);
+  }
 });
 
 test('the example route', async () => {
