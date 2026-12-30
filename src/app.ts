@@ -52,6 +52,14 @@ export function newApp({ logger, metrics, requestTimeoutMs, isReady }: AppOption
 
   app.setErrorHandler(answerError);
   app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: 'not found' }));
+  // Once the app shuts down a connection ends with its answer, so that clients that keep theirs, like the
+  // gateway, are gone before the listener is.
+  app.addHook('onRequest', (_request, reply, done) => {
+    if (!isReady()) {
+      reply.header('connection', 'close');
+    }
+    done();
+  });
   // Every answer passes here, also a timeout, an error and an unknown path.
   app.addHook('onResponse', (request, reply, done) => {
     observe(metrics, request, reply);

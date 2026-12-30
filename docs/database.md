@@ -7,7 +7,7 @@ npm install pg@8.23.1 && npm install --save-dev @types/pg@8.23.1
 
 This adds PostgreSQL to the app: the address from `DATABASE_URL` (or the file `DATABASE_URL_FILE` names), a
 bounded pool that is closed after the last request, and `app migrate`, which a hook runs before the pods of a
-release start. The platform makes the database because of `database: {postgres: {}}`.
+release start. The platform makes the database because of `database: {postgres: {urlFile: true}}`.
 
 `db` is a `Pool` of `pg`: pass it to `serve` and on to `newApp`. A query does not end with its request: set `statement_timeout` in `connect` when yours can be slow. Never log its address.
 A migration only adds: during a canary, and after a rollback, the version before runs on the new schema.
@@ -39,14 +39,14 @@ index 61d0618..90af521 100644
  # By itself Node.js takes a heap of at least 256 MiB for granted, whatever the memory limit is, and is killed
  # before it collects garbage. The rest is for buffers, code and stacks.
 diff --git a/deploy/values.yaml b/deploy/values.yaml
-index 068597d..5a77a17 100644
+index 938bf33..b324f76 100644
 --- a/deploy/values.yaml
 +++ b/deploy/values.yaml
-@@ -1,5 +1,35 @@
+@@ -1,5 +1,32 @@
  # Values of charts/app (bnidp/platform). The platform provides the image (tag and digest), the host and the
  # platform labels: they are not set here.
 +database:
-+  postgres: {}
++  postgres: {urlFile: true}
 +
 +hooks:
 +  # Before the pods of a release: a migration that fails stops it.
@@ -69,16 +69,13 @@ index 068597d..5a77a17 100644
 +          REQUEST_TIMEOUT_SECS:
 +            value: "20"
 +        resources: &resources
-+          requests:
-+            cpu: 50m
-+            memory: 96Mi
-+          limits:
-+            memory: 192Mi
++          cpu: 50m
++          memory: 192Mi
 +
  containers:
    app:
      ports:
-@@ -7,18 +37,7 @@ containers:
+@@ -7,18 +34,7 @@ containers:
          port: 8080
        metrics:
          port: 9090
@@ -98,16 +95,13 @@ index 068597d..5a77a17 100644
      healthChecks:
        liveness:
          httpGet:
-@@ -31,12 +50,7 @@ containers:
+@@ -31,9 +47,7 @@ containers:
            port: http
          periodSeconds: 5
-     # Requests and a memory limit, no CPU limit.
+     # Memory is requested and the limit. CPU has no limit.
 -    resources:
--      requests:
--        cpu: 50m
--        memory: 96Mi
--      limits:
--        memory: 192Mi
+-      cpu: 50m
+-      memory: 192Mi
 +    resources: *resources
      securityContext:
        runAsNonRoot: true
