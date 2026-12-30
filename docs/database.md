@@ -139,7 +139,7 @@ index 4957667..ac8d83a 100644
      requestTimeoutMs: parsed(env, 'REQUEST_TIMEOUT_SECS', parsePositiveSeconds),
    };
 diff --git a/src/main.ts b/src/main.ts
-index ae79818..e87e926 100644
+index 05ac38d..0f211ee 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -7,6 +7,7 @@ import { newApp } from './app.ts';
@@ -147,10 +147,10 @@ index ae79818..e87e926 100644
  import { newLogger } from './log.ts';
  import { newMetrics, newMetricsServer } from './metrics.ts';
 +import { connect, migrate } from './store.ts';
+ import { startTraces } from './traces.ts';
 
  /** `[::]`: IPv6 and, with the Linux default bindv6only=0, IPv4 too. */
- const ALL_ADDRESSES = '::';
-@@ -48,10 +49,14 @@ async function overdue(ms: number): Promise<never> {
+@@ -49,13 +50,16 @@ async function overdue(ms: number): Promise<never> {
 
  process.on('uncaughtException', fail);
  const args = process.argv.slice(2);
@@ -161,11 +161,13 @@ index ae79818..e87e926 100644
 +  fail(new Error(`unknown arguments ${JSON.stringify(args)}; usage: main.js [migrate]`));
  }
  const config = readConfig(process.env);
--await serve(config, newLogger(config.logLevel, stdout));
-+const logger = newLogger(config.logLevel, stdout);
+ const logger = newLogger(config.logLevel, stdout);
+ const stopTraces = startTraces(process.env['OTEL_EXPORTER_OTLP_ENDPOINT'], logger);
+-await serve(config, logger);
 +const db = await connect(config.databaseUrl, logger);
 +await (migrating ? migrate(db) : serve(config, logger));
 +await db.end();
+ await stopTraces();
  // The metrics listener stops with the process: scrapes need no draining.
  process.exit(0);
 diff --git a/src/store.ts b/src/store.ts
