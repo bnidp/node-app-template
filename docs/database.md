@@ -7,7 +7,7 @@ npm install pg@8.23.1 && npm install --save-dev @types/pg@8.23.1
 
 This adds PostgreSQL to the app: the address from `DATABASE_URL` (or the file `DATABASE_URL_FILE` names), a
 bounded pool that is closed after the last request, and `app migrate`, which a hook runs before the pods of a
-release start. The platform makes the database because of `database: {postgres: {urlFile: true}}`.
+release start. The platform makes the database because of `database: {postgres: {}}`.
 
 `db` is a `Pool` of `pg`: pass it to `serve` and on to `newApp`. A query does not end with its request: set `statement_timeout` in `connect` when yours can be slow. Never log its address.
 A migration only adds: during a canary, and after a rollback, the version before runs on the new schema.
@@ -39,14 +39,14 @@ index 61d0618..90af521 100644
  # By itself Node.js takes a heap of at least 256 MiB for granted, whatever the memory limit is, and is killed
  # before it collects garbage. The rest is for buffers, code and stacks.
 diff --git a/deploy/values.yaml b/deploy/values.yaml
-index 938bf33..b324f76 100644
+index 938bf33..6b1c60f 100644
 --- a/deploy/values.yaml
 +++ b/deploy/values.yaml
 @@ -1,5 +1,32 @@
  # Values of charts/app (bnidp/platform). The platform provides the image (tag and digest), the host and the
  # platform labels: they are not set here.
 +database:
-+  postgres: {urlFile: true}
++  postgres: {}
 +
 +hooks:
 +  # Before the pods of a release: a migration that fails stops it.
